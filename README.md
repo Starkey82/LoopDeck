@@ -4,14 +4,18 @@ Loopdeck is an offline music studio for Windows and Android. Build drum patterns
 
 The Windows app uses a C# host and WebView2. The Android app uses a Java activity and Android System WebView. Both package the same editor, support local song libraries, and export WAV and JSON files.
 
-## Shared editor files
+## Source layout
 
-The music editor is a separate input to these builds. This checkout contains the native hosts and tests. To build a working app, copy the `web/` directory from the Loopdeck source archive into the repository root alongside `windows/` and `android/`. The build expects `index.html`, `app.js`, `library.js`, `device.js`, and `mobile.css` in that directory.
+- [web/](web/) contains the shared sequencer, song library, audio engine, device integration and phone layout. The [original web editor](https://github.com/Starkey82/LoopDeck/tree/fab1da7f60c0fe9f2c21c038d2e2e4e8a7bdeda2/web) is preserved in the Git history.
+- [windows/](windows/) and [android/](android/) contain the platform hosts and app resources.
+- [build.ps1](build.ps1) packages the editor from this checkout. The [Windows integration test](tests/TestRunner.cs) checks playback, project persistence, exports and responsive layout.
 
 ## Start
 
-- **Windows x64** — Run `Loopdeck.exe`. No installer is needed. It uses .NET Framework 4.8 and Microsoft Edge WebView2 Runtime. The executable has no publisher signature. The WebView2 SDK license is available at the bottom of the app.
-- **Android** — Transfer `Loopdeck.apk` to the device and open it with the system package installer. This is a locally signed APK for Android 8 or newer. Use an up-to-date Android System WebView. Android may ask whether to allow installation from the app that opened the file. The studio itself requests no permissions.
+Build your target using the [instructions below](#build-from-source), then open the app in `build/`.
+
+- **Windows x64** — Run `Loopdeck.exe`. No installer is needed. It uses .NET Framework 4.8 and Microsoft Edge WebView2 Runtime. Local builds have no publisher signature by default. The WebView2 SDK license is available at the bottom of the app.
+- **Android** — Transfer `Loopdeck.apk` to the device and open it with the system package installer. The app targets Android 8 or newer. Use an up-to-date Android System WebView. Android may ask whether to allow installation from the app that opened the file. The studio itself requests no permissions.
 - **Music** — Press Play to start the demo. Tap a pad to edit the rhythm. Pick an instrument to edit its notes in the piano roll. Choose Add track and select Sample to load your own audio. On a small screen, use the two step ranges and Mixer. Fold the Note Highway to make room for more tracks.
 - **Windows keys** — Space plays or pauses. Ctrl+S saves, Ctrl+Shift+S saves a copy, Ctrl+O opens a project, and Ctrl+E exports audio.
 

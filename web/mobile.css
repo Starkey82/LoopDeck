@@ -1,0 +1,146 @@
+body { user-select:none; -webkit-tap-highlight-color:transparent; }
+button, select, .track .instrument { font-size:14px }
+input, pre { user-select:text }
+button:focus-visible, select:focus-visible { outline:3px solid #ca4211; outline-offset:2px }
+input[type=range]::-webkit-slider-thumb { height:16px; width:16px }
+#msg { width:max-content; max-width:90% }
+.legal { margin-left:auto; background:none; border:0; box-shadow:none; font-size:13px; color:#56594f }
+pre { white-space:pre-wrap; font:14px/1.5 monospace }
+.banks { display:none }
+@media(max-width:1100px) {
+  header { height:auto; flex-wrap:wrap; padding:15px 0 31px }
+  .library { order:5; flex-basis:100%; margin:6px 0 0; max-width:none }
+}
+@media(max-width:900px) {
+  main { width:96% }
+  .controls,.bar { flex-wrap:wrap }
+  .rack { padding:0 10px 10px }
+  .row { min-width:0; grid-template-columns:108px minmax(0,1fr); gap:7px }
+  .track input,.track .solo,.track .mute { display:none }
+  .track .instrument { gap:5px; font-size:13px }
+  .badge { width:28px; height:29px }
+  .steps { gap:6px }
+  .group { gap:3px }
+  .pitch { min-width:0; grid-template-columns:52px repeat(16,minmax(0,1fr)) }
+  .pitch,.pitch>* { height:32px }
+  .banks { display:flex; align-items:center; gap:6px; padding:10px 12px 0 }
+  .banks .tiny,.banks [data-bank] { display:none }
+  .banks button { height:36px; padding:0 12px; font-size:13px }
+  .banks [aria-pressed=true] { background:#30322e; color:white; border-color:#191a18; box-shadow:0 2px #0c0d0c }
+  .mixing .row { display:block }
+  .mixing .nums,.mixing .steps { display:none }
+  .mixing .track { gap:9px; height:100% }
+  .mixing .track .mute,.mixing .track .solo { display:flex; height:35px; width:36px }
+  .mixing .track input[type=range] { display:block; width:30%; margin:0 4px }
+  .mixing #sequencer [data-bank] { background:#f9f9f4; color:inherit; border-color:#bcbdb5; box-shadow:0 2px #c5c6bd }
+  .mixing .rack { padding-top:8px }
+  input[type=range]::-webkit-slider-thumb { width:19px; height:19px }
+}
+@media(max-width:760px) {
+  main { width:calc(100% - 20px) }
+  header { display:grid; grid-template-columns:1fr auto auto; gap:9px 7px; padding:14px 1px 30px }
+  header button { font-size:13px; height:38px; padding:0 11px }
+  header button svg { display:none }
+  .brand { width:auto; font-size:26px; margin:0; gap:5px }
+  .logo { transform:scale(.82) skew(-14deg) }
+  #mySongs { margin:0; grid-column:2 }
+  #newSong { grid-column:3 }
+  #save { grid-column:2; grid-row:2 }
+  #saveAs { grid-column:3; grid-row:2 }
+  #wav { grid-column:1; grid-row:2; width:100% }
+  #wav svg { display:block }
+  .library { grid-column:1 / -1; min-width:0; margin:2px 0 0; gap:8px }
+  .library select { height:38px }
+  #saveState { font-size:12px }
+  .panel { margin-bottom:14px; border-radius:11px }
+  .controls { display:grid; grid-template-columns:auto 1fr minmax(82px,1fr); gap:14px 10px; padding:13px 12px }
+  .controls .line { gap:6px }
+  .controls .section { justify-content:center; border:none; padding:0 }
+  .section .line { gap:1px }
+  .controls button { width:40px; height:45px; padding:0 }
+  .controls .adjust button { width:25px; height:22px }
+  #play { width:51px }
+  .swing,.master { min-width:0 }
+  .swing input[type=range],.master input[type=range] { width:100% }
+  .lcd { grid-column:1 / 3; min-width:0; padding:6px 8px; height:54px }
+  #count { font-size:19px }
+  #tempo { font-size:22px; width:45px }
+  .controls .tiny { display:none }
+  .label { letter-spacing:.4px; margin-bottom:4px }
+  #highway .bar { padding:8px; gap:5px }
+  #highway .bar button { width:34px; height:36px }
+  #highway .bar select { height:36px; padding:0 3px }
+  #highway .bar h2 { font-size:16px; white-space:nowrap }
+  #road { height:clamp(195px,53vw,290px) }
+  .bar { gap:7px; padding:10px }
+  .bar h2 { font-size:17px }
+  .bar button,.bar select { font-size:13px; height:36px }
+  .bar>svg,#keys { display:none }
+  #sequencer .bar { display:grid; grid-template-columns:1fr auto auto }
+  #sequencer .bar h2 { grid-column:1; grid-row:1 }
+  #sequencer .bar #copy { grid-column:2; grid-row:1; width:38px }
+  #sequencer .bar #clear { grid-column:3; grid-row:1 }
+  #mode,#pattern { width:100%; min-width:0 }
+  #mode { grid-column:1 }
+  #pattern { grid-column:2/4 }
+  .banks .tiny,.banks [data-bank] { display:flex }
+  .banks .tiny { margin-right:3px }
+  .rack { padding:0 7px 7px }
+  .row { grid-template-columns:85px minmax(0,1fr); gap:5px; height:47px }
+  .row.nums { height:34px }
+  .track,.nums>b { position:static }
+  .badge { width:22px; height:26px; border-radius:5px }
+  .badge svg { width:18px; height:18px }
+  .track .instrument { font-size:12px; gap:4px }
+  .pad { width:100%; height:38px; border-radius:5px }
+  .steps { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px }
+  .group { grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px }
+  body:not(.second) .group:nth-child(n+3), .second .group:nth-child(-n+2),
+  body:not(.second) .pitch button:nth-child(n+10),.second .pitch button:nth-child(n+2):nth-child(-n+9) { display:none }
+  .foot { padding:7px 10px 12px }
+  .foot button { height:38px }
+  #piano .bar { display:grid; grid-template-columns:1fr auto auto }
+  #piano h2 { grid-column:1/-1 }
+  #piano .dot { display:none }
+  #piano select { min-width:0; width:100% }
+  #roll { margin-top:10px; max-height:355px }
+  .pitch { grid-template-columns:46px repeat(8,minmax(0,1fr)) }
+  .pitch,.pitch>* { height:38px }
+  dialog { padding:15px; max-height:90dvh }
+  dialog .line { flex-wrap:wrap; gap:7px }
+  dialog button { padding:0 10px; min-height:39px; font-size:14px }
+  .files button,.songRow button { font-size:13px }
+  #songTitle { font-size:16px }
+  .line input,.line select { min-width:0 }
+}
+@media(max-width:380px) {
+  main { width:calc(100% - 12px) }
+  .brand { font-size:23px }
+  header button { font-size:12px; padding:0 7px }
+  .controls { padding:10px 8px; gap:10px 6px; grid-template-columns:auto auto 1fr }
+  .controls button { width:34px }
+  #play { width:42px }
+  .controls .line { gap:4px }
+  #highway .bar { gap:4px; padding:7px 4px }
+  #highway .bar h2 { font-size:14px }
+  #highway .bar button { width:30px }
+  .row { grid-template-columns:68px minmax(0,1fr) }
+  .badge { width:8px }
+  .badge svg { display:none }
+  .track .instrument { font-size:11px }
+  .banks { gap:4px; padding:9px 6px 0 }
+  .banks button { padding:0 8px }
+  .label,output { letter-spacing:0; font-size:10px }
+}
+@media(max-width:340px) {
+  header { gap:6px 3px }
+  header button { padding:0 5px }
+  .brand { font-size:21px; gap:0 }
+  #wav svg { display:none }
+  .controls { grid-template-columns:auto auto 1fr; column-gap:4px }
+  .controls .line { gap:3px }
+  .controls .adjust button { width:21px }
+  #tempo { font-size:20px; width:38px }
+  #highway .bar h2 { letter-spacing:-.5px; font-size:13px }
+  #highway .bar select { max-width:55px }
+}

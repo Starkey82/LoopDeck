@@ -36,6 +36,8 @@ dialog h2,.songRow strong{overflow-wrap:anywhere}.hintText{color:#61645e;font-si
 @media(max-width:760px){header{gap:6px}header button{font-size:12px;width:auto;padding:0 8px}header button svg{display:none}.brand{width:100%;margin-bottom:6px}#mySongs{margin-left:0}.songRow>div{flex-basis:100%}#factoryList{grid-template-columns:1fr}.wide{padding:14px}}
 @media(max-width:420px){header button{font-size:11px;padding:0 5px}header{gap:4px}}
 </style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' data:; img-src 'self' data:; media-src blob: data:; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="mobile.css">
 <main><header><div class=brand><span class=logo><i></i><i></i><i></i><i></i></span>Loopdeck</div><div class="line library"><label class=tiny for=song>Song</label><div class=songBox><select id=song aria-label="Song"><option value=demo>Loopdeck Demo</option><option value=rick>Never Gonna Give You Up · Rick Astley</option><option value=blink>All the Small Things · blink-182</option><option value=coolio>Gangsta’s Paradise · Coolio</option></select><span id=saveState role=status>Loading songs…</span></div></div><button class=push id=mySongs data-i=folder>My Songs</button><button id=newSong data-i=plus>New Song</button><button id=save title="Save (Ctrl+S)" data-i=save>Save</button><button id=saveAs title="Save a copy (Ctrl+Shift+S)">Save As</button><button id=wav title="Export WAV" class=dark data-i=download>Export WAV</button><input hidden type=file id=file accept=".json"></header>
 <div class="panel controls"><div class=line><button id=play title="Play / pause (Space)"></button><button id=stop title=Stop data-i=stop></button><button id=loop title="Repeat pattern" class=on data-i=loop></button></div>
 <div class=section><div><label class=label for=tempo>Tempo</label><div class=line><input id=tempo type=number min=40 max=240 value=120><b class=tiny>BPM</b><div class=adjust><button id=up>+</button><button id=down>−</button></div></div></div></div>
@@ -52,4 +54,4 @@ dialog h2,.songRow strong{overflow-wrap:anywhere}.hintText{color:#61645e;font-si
 <div class=rack id=rack></div><div class=foot><button id=add data-i=plus>Add track</button><span class="push hint">Click or drag to toggle steps</span></div></section>
 <section class=panel><div class=bar><span id=keys></span><h2>Piano Roll</h2><span class=dot></span><select id=choose aria-label=Track></select><button id=edit data-i=sliders>Instrument</button><span class="push hint">Click to add or remove notes</span><button id=erase title="Clear track" data-i=trash></button></div><div id=roll></div></section>
 </main><dialog id=dialog></dialog><div hidden id=msg></div>
-<script src="app.js"></script><script src="library.js"></script></html>
+<script src="app.js"></script><script src="library.js"></script><script src="device.js"></script></html>

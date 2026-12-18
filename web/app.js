@@ -149,7 +149,7 @@ $('rack').innerHTML='<div class="row nums"><b></b>'+groups(j=>'<span data-j="'+j
 all('.track').forEach((r,i)=>{let [b,m,s,v]=r.children,t=tracks[i];b.onclick=()=>{selected=i;draw();preview(i,t.root)};m.onclick=()=>{t.mute=!t.mute;draw(false)};s.onclick=()=>{t.solo=!t.solo;draw(false)};range(v);v.oninput=()=>{t.v=+v.value;range(v)}})
 let roll=$('roll'),y=roll.scrollTop;document.body.style.setProperty('--c',color(selected))
 roll.innerHTML=seq(85).map(a=>{let n=96-a,q=pitch(n);return '<div class="pitch '+(q.includes('#')?'black':'')+'"><button class=key data-key="'+n+'">'+q+'</button>'+seq(16).map(j=>'<button aria-label="'+q+' step '+(j+1)+'" data-n="'+n+'" data-j="'+j+'"></button>').join('')+'</div>'}).join('')
-roll.scrollTop=center?(96-tracks[selected].root-8)*23:y
+roll.scrollTop=center?(96-tracks[selected].root)*roll.firstElementChild.offsetHeight-roll.clientHeight/2:y
 all('.key').forEach(b=>b.onclick=()=>preview(selected,+b.dataset.key));paint();mark(current)
 }
 function paint(){all('.pad,[data-n]').forEach(b=>{let {i=selected,n,j}=b.dataset,notes=pat()[i][j],on=n?notes.includes(+n):!!notes.length;b.classList.toggle(n?'note':'lit',on);b.setAttribute('aria-pressed',String(on))})}
@@ -158,10 +158,10 @@ function toggle(b,first){let {i=selected,n,j}=b.dataset,notes=pat()[i][j],v=n?+n
 if(first)stroke={add:!on,roll:!!n};if(stroke.roll!==!!n||on===stroke.add)return
 pat()[i][j]=stroke.add?[...notes,v]:n?notes.filter(x=>x!==v):[]
 if(stroke.add&&!playing)preview(+i,v);paint()}
-document.onpointerdown=e=>{if(e.button===0&&e.target.matches('.pad,[data-n]'))toggle(e.target,true)}
+document.onpointerdown=e=>{if(e.pointerType!=='touch'&&e.button===0&&e.target.matches('.pad,[data-n]'))toggle(e.target,true)}
 document.onpointerover=e=>{if(stroke&&e.buttons===1&&e.target.matches('.pad,[data-n]'))toggle(e.target,false)}
 document.onpointerup=document.onpointercancel=()=>stroke=null
-document.onclick=e=>{if(!e.detail&&e.target.matches('.pad,[data-n]')){toggle(e.target,true);stroke=null}}
+document.onclick=e=>{if((!e.detail||e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents)&&e.target.matches('.pad,[data-n]')){toggle(e.target,true);stroke=null}}
 $('choose').onchange=e=>{selected=+e.target.value;draw()}
 $('pattern').onchange=e=>{let n=+e.target.value;if(n<0)n=patterns.push(tracks.map(grid))-1;chooseBar(n)}
 $('copy').onclick=()=>{chooseBar(patterns.push(structuredClone(pat()))-1);toast('Pattern duplicated')}
@@ -185,7 +185,10 @@ if($('remove'))$('remove').onclick=()=>confirmAction('Delete track from every pa
 $('apply').onclick=()=>{if(!valid())return;if(newTrack){selected=tracks.length;addTrack(t.k)}else{let shift=t.root-tracks[selected].root;if(shift)patterns.forEach(a=>a[selected]=a[selected].map(ns=>[...new Set(ns.map(n=>Math.min(96,Math.max(12,n+shift))))]))}tracks[selected]=t;d.close();draw();autosave(true)}
 d.showModal()}
 $('add').onclick=()=>editor(true);$('edit').onclick=()=>editor(false)
-function download(blob,file){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+function download(blob,file){
+ if(window.LoopdeckFiles||window.chrome?.webview)return saveDevice(blob,file)
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),120000)
+}
 $('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;e.target.value='';try{let a=JSON.parse(await f.text());if(!Number.isInteger(a.p)||!a.tracks.length||!a.patterns[a.p]||!a.tracks.every(t=>Number.isInteger(t.k)&&sounds[t.k]&&Number.isInteger(t.root)&&t.root>=12&&t.root<=96&&[t.v,t.decay,t.tone].every(x=>Number.isFinite(x)&&x>=0&&x<=250))||!a.patterns.every(pa=>pa.length===a.tracks.length&&pa.every(row=>row.length===16&&row.every(ns=>ns.every(n=>Number.isInteger(n)&&n>=12&&n<=96)))))throw Error()
 for(let t of a.tracks)if(t.k===11){if(!t.src.startsWith('data:'))throw Error();await decode(t)}
 autosave();modal.close()
@@ -220,7 +223,7 @@ function str(pos,s){[...s].forEach((c,i)=>v.setUint8(pos+i,c.charCodeAt(0)))}
 str(0,'RIFF');str(8,'WAVEfmt ');str(36,'data');for(let [o,x] of [[4,36+size*2],[16,16],[24,rate],[28,rate*2],[40,size*2]])v.setUint32(o,x,true)
 for(let [o,x] of [[20,1],[22,1],[32,2],[34,16]])v.setUint16(o,x,true)
 for(let i=0;i<size;i++)v.setInt16(44+2*i,32767*Math.max(-1,Math.min(1,data[i+lead])),true)
-download(new Blob([buf],{type:'audio/wav'}),fileName);toast('WAV rendered')}catch{toast('Could not render audio')}finally{btn.disabled=false;btn.innerHTML=original}}
+await download(new Blob([buf],{type:'audio/wav'}),fileName)}catch{toast('Could not render audio')}finally{btn.disabled=false;btn.innerHTML=original}}
 draw()
 
 const road=$('road'),r=road.getContext('2d'),stage=$('highway'),sky=document.createElement('canvas')

@@ -1,6 +1,6 @@
 // Each entry keeps a manual checkpoint plus an optional autosaved working copy.
 const factory=new Map([...$('song').options].map(o=>[o.value,o.text]))
-const demoData=snapshot(),books=new Map(),modal=$('dialog')
+const demoData=structuredClone(snapshot()),books=new Map(),modal=$('dialog')
 let db,ready=false,baseline='',saveTimer,loading=false,writeNumber=0
 function snapshot(){
  return {tracks:tracks.map(({buffer,...t})=>t),patterns,p,chain,selected,bpm:bpm(),swing:$('swing').value,volume:$('volume').value}
@@ -13,7 +13,7 @@ function fileTitle(){return titleOf().replace(/[^a-z0-9 _.-]/gi,'_')}
 function statusText(text){$('saveState').textContent=text}
 function defaultStatus(){
  let song=books.get(activeSong)
- statusText(!db?'Memory only · Export JSON':!song?'Factory preset':song.draft?'Draft autosaved':'Saved on this browser')
+ statusText(!db?'Memory only · Export JSON':!song?'Factory preset':song.draft?'Draft autosaved':'Saved on this device')
 }
 function options(){
  let el=$('song');el.replaceChildren()
@@ -31,13 +31,14 @@ function persist(entry,remove=false,original=null){
  const stamp=++writeNumber
  if(!db){defaultStatus();return}
  statusText('Saving…')
- function failed(){if(stamp===writeNumber){statusText('Save failed · Export JSON');toast('Storage unavailable. Back up your song with Export JSON.');baseline=''}}
+ window.savingSong=true
+ function failed(){if(stamp===writeNumber){window.savingSong=false;statusText('Save failed · Export JSON');toast('Storage unavailable. Back up your song with Export JSON.');baseline=''}}
  try{
  let tx=db.transaction('songs','readwrite'),store=tx.objectStore('songs')
  if(original)store.put(original)
  if(remove)store.delete(entry.id);else store.put(entry)
  tx.onabort=failed
- tx.oncomplete=()=>{if(stamp===writeNumber)defaultStatus()}
+ tx.oncomplete=()=>{if(stamp===writeNumber){window.savingSong=false;defaultStatus()}}
  }catch{failed()}
 }
 function fresh(title){return {id:crypto.randomUUID(),title,updated:Date.now()}}
@@ -86,7 +87,7 @@ function show(html){
  if(!modal.open)modal.showModal()
 }
 function askName(heading,suggestion,action,label='Save',except){
- show('<form id="naming"><h2></h2><p><label for="songTitle">Song name</label></p><input id="songTitle" required maxlength="68" autocomplete="off"><p class="hintText" id="nameHint">Stored in this browser. Export JSON for a portable backup.</p><div class="line"><button type="button" id="cancel" class="push">Cancel</button><button type="submit" class="dark" id="submitTitle"></button></div></form>')
+ show('<form id="naming"><h2></h2><p><label for="songTitle">Song name</label></p><input id="songTitle" required maxlength="68" autocomplete="off"><p class="hintText" id="nameHint">Saved on this device. Export JSON to back up your song.</p><div class="line"><button type="button" id="cancel" class="push">Cancel</button><button type="submit" class="dark" id="submitTitle"></button></div></form>')
  modal.querySelector('h2').textContent=heading
  $('submitTitle').textContent=label
  let field=$('songTitle');field.value=unique(suggestion,except);field.focus();field.select()
@@ -124,12 +125,12 @@ function confirmSong(message,label,fn){
 }
 function libraryView(){
  autosave()
- show('<div class="line"><h2>My Songs</h2><button class="push" id="closeSongs">Close</button></div><p class="hintText">Songs and autosaved drafts stay in this browser. Export a JSON backup before clearing site data.</p><div class="line files"><button id="blank">+ New Song</button><button id="openFile">Import JSON</button><button id="backup">Export JSON</button></div><div id="songRows"></div><h3>Factory presets</h3><div id="factoryList"></div>')
+ show('<div class="line"><h2>My Songs</h2><button class="push" id="closeSongs">Close</button></div><p class="hintText">Songs and drafts stay on this device. Export the current song as JSON to back it up or open it on another device.</p><div class="line files"><button id="blank">+ New Song</button><button id="openFile">Import JSON</button><button id="backup">Export JSON</button></div><div id="songRows"></div><h3>Factory presets</h3><div id="factoryList"></div>')
  modal.classList.add('wide')
  $('closeSongs').onclick=()=>modal.close()
  $('blank').onclick=newSong
  $('openFile').onclick=()=>$('file').click()
- $('backup').onclick=()=>download(new Blob([JSON.stringify(snapshot())],{type:'application/json'}),fileTitle()+'.json')
+ $('backup').onclick=()=>{modal.close();download(new Blob([JSON.stringify(snapshot())],{type:'application/json'}),fileTitle()+'.json')}
  $('backup').title='Export current song · '+titleOf()
  function button(parent,text,fn){let b=document.createElement('button');b.textContent=text;b.onclick=fn;parent.append(b);return b}
  if(!books.size)$('songRows').textContent='Your saved songs and drafts will appear here.'
