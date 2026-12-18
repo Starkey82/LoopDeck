@@ -90,7 +90,33 @@ $('fold').addEventListener('click',()=>{
   try { localStorage.setItem('loopdeck.fold',stage.classList.contains('fold')?'1':'0') } catch {}
 })
 try { if (localStorage.getItem('loopdeck.fold')==='1') $('fold').click() } catch {}
-if (window.chrome?.webview || !window.LoopdeckFiles) {
+if (!window.LoopdeckFiles && !window.chrome?.webview) {
+  const header=document.querySelector('main > header')
+  const mast=document.createElement('div')
+  mast.className='web-mast'
+  mast.append(header.querySelector('.brand'))
+  const downloads=document.createElement('nav')
+  downloads.setAttribute('aria-label','Download Loopdeck')
+  const base='https://github.com/Starkey82/LoopDeck/releases/latest/download/'
+  const platforms=[
+    ['Windows','Loopdeck-Windows-x64.exe','Windows x64 (.exe)',
+      '<path fill="currentColor" d="M2 4.7 10 3.6V11H2zm9.5-1.3L22 2v9H11.5zM2 12.5h8v7.4l-8-1.1zm9.5 0H22V22l-10.5-1.6z"/>'],
+    ['Android','Loopdeck-Android.apk','Android (.apk)',
+      '<path fill="#a0e9b1" d="M5.7 8 3.6 4.4a.66.66 0 1 1 1.14-.66l2.14 3.7a12.5 12.5 0 0 1 10.24 0l2.14-3.7a.66.66 0 0 1 1.14.66L18.3 8A11.1 11.1 0 0 1 23 17H1a11.1 11.1 0 0 1 4.7-9Z"/><circle cx="7" cy="12.7" r="1.15" fill="#222"/><circle cx="17" cy="12.7" r="1.15" fill="#222"/>']
+  ]
+  for (const [platform,filename,label,logo] of platforms) {
+    const a=document.createElement('a')
+    a.href=base+filename
+    a.target='_blank'
+    a.rel='noopener noreferrer'
+    a.title='Download the latest Loopdeck for '+label
+    a.setAttribute('aria-label',a.title)
+    a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+logo+'</svg><span><small>Download for</small> '+platform+'</span>'
+    downloads.append(a)
+  }
+  mast.append(downloads)
+  header.before(mast)
+} else if (window.chrome?.webview) {
   const about=document.createElement('button')
   about.className='legal'
   about.textContent='WebView2 license'

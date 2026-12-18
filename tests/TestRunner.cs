@@ -23,6 +23,36 @@ internal static class TestRunner
         }
         throw new Exception("Timeout: "+expr);
     }
+    static async Task Capture(CoreWebView2 core, string path)
+    {
+        await Task.Delay(450);
+        using(var output=File.Create(path+".png"))
+            await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,output);
+    }
+    static async Task ShowEditor(Form form, CoreWebView2 core)
+    {
+        float scale;
+        using(var graphics=form.CreateGraphics()) scale=graphics.DpiX/96f;
+        form.ClientSize=new System.Drawing.Size((int)(1250*scale),(int)(900*scale));
+        await core.ExecuteScriptAsync("$('stop').click(); $('saveAs').click(); $('songTitle').value='Night Drive'; $('submitTitle').click()");
+        await Until(core,"!window.savingSong && titleOf()==='Night Drive'");
+        await core.ExecuteScriptAsync("$('fold').click(); $('choose').value=5; $('choose').dispatchEvent(new Event('change')); $('erase').click(); $('yes').click()");
+        await core.ExecuteScriptAsync("[[0,60],[0,63],[0,67],[2,70],[3,67],[5,63],[6,65],[8,58],[8,62],[8,65],[10,67],[11,65],[12,63],[14,62],[15,60]].forEach(([j,n])=>document.querySelector('[data-n=\"'+n+'\"][data-j=\"'+j+'\"]').click()); $('save').click(); $('sequencer').scrollIntoView()");
+        await Until(core,"!window.savingSong && pat()[5][0].length===3");
+        await core.ExecuteScriptAsync("$('roll').scrollTop=29*$('roll').firstElementChild.offsetHeight");
+        await Capture(core,"editor");
+        await core.ExecuteScriptAsync("$('edit').click()");
+        await Until(core,"modal.open && !!$('sound')");
+        form.ClientSize=new System.Drawing.Size((int)(765*scale),(int)(565*scale));
+        await Capture(core,"instrument");
+        await core.ExecuteScriptAsync("$('cancel').click(); $('copy').click(); $('mode').value='song'; $('mode').dispatchEvent(new Event('change')); $('saveAs').click(); $('songTitle').value='Night Drive - Extended'; $('submitTitle').click()");
+        await Until(core,"!window.savingSong && titleOf()==='Night Drive - Extended'");
+        form.ClientSize=new System.Drawing.Size((int)(930*scale),(int)(680*scale));
+        await core.ExecuteScriptAsync("$('mySongs').click()");
+        await Until(core,"$('msg').hidden");
+        await Capture(core,"library");
+        await core.ExecuteScriptAsync("$('closeSongs').click(); $('fold').click(); window.scrollTo(0,0)");
+    }
     public static void Attach(Form form,CoreWebView2 core)
     {
         core.IsMuted = true;
@@ -43,6 +73,8 @@ internal static class TestRunner
                 await core.ExecuteScriptAsync("$('play').click()");
                 await Task.Delay(750);
                 await Check(core,"playing && ac.state==='running' && current>=0 && lastStep>0","playback");
+                await Check(core,"!document.querySelector('.web-mast')","no web downloads in installed app");
+                await ShowEditor(form,core);
                 await core.ExecuteScriptAsync("$('stop').click(); $('newSong').click(); $('songTitle').value='Smoke Test'; $('submitTitle').click()");
                 await Until(core,"!loading && !window.savingSong && titleOf()==='Smoke Test'");
                 await core.ExecuteScriptAsync("$('tempo').value=137; all('.pad')[1].click(); $('save').click()");

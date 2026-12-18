@@ -1,37 +1,86 @@
-# Loopdeck Studio
+# Loopdeck
 
-Loopdeck is an offline music studio for Windows and Android. Build drum patterns with the step sequencer, edit melodies in the piano roll, and watch notes move down the Note Highway as you play.
+Build a beat, layer chords over it, and turn a one-bar idea into a song. Loopdeck runs offline on Windows and Android. The same editor also runs in a browser.
 
-The Windows app uses a C# host and WebView2. The Android app uses a Java activity and Android System WebView. Both package the same editor, support local song libraries, and export WAV and JSON files.
+**[Download for Windows x64](https://github.com/Starkey82/LoopDeck/releases/latest/download/Loopdeck-Windows-x64.exe)** · **[Download for Android](https://github.com/Starkey82/LoopDeck/releases/latest/download/Loopdeck-Android.apk)** · [Release notes and checksums](https://github.com/Starkey82/LoopDeck/releases/latest)
 
-## Source layout
+![Loopdeck on Windows with the demo song, transport controls, Note Highway and six color-coded instrument tracks](docs/screenshots/desktop.png)
 
-- [web/](web/) contains the shared sequencer, song library, audio engine, device integration and phone layout. The [original web editor](https://github.com/Starkey82/LoopDeck/tree/fab1da7f60c0fe9f2c21c038d2e2e4e8a7bdeda2/web) is preserved in the Git history.
-- [windows/](windows/) and [android/](android/) contain the platform hosts and app resources.
-- [build.ps1](build.ps1) packages the editor from this checkout. The [Windows integration test](tests/TestRunner.cs) checks playback, project persistence, exports and responsive layout.
+## Install and play
 
-## Start
+- **Windows** — Save `Loopdeck-Windows-x64.exe` and run it directly. It uses .NET Framework 4.8 and Microsoft Edge WebView2 Runtime. The executable is unsigned, so Windows may display a publisher warning.
+- **Android** — Open `Loopdeck-Android.apk` in your file manager on Android 8 or newer. Android may ask for permission to install from that app. Use an up-to-date Android System WebView. To update, install the new APK over your existing copy.
 
-Build your target using the [instructions below](#build-from-source), then open the app in `build/`.
+Press **Play** to hear **Loopdeck Demo**. The colored notes on **Note Highway** reach the rings as each instrument plays. The speed menu changes how fast the notes move on screen. **Tempo** changes how fast the music plays. Collapse the highway to give the editor more space.
 
-- **Windows x64** — Run `Loopdeck.exe`. No installer is needed. It uses .NET Framework 4.8 and Microsoft Edge WebView2 Runtime. Local builds have no publisher signature by default. The WebView2 SDK license is available at the bottom of the app.
-- **Android** — Transfer `Loopdeck.apk` to the device and open it with the system package installer. The app targets Android 8 or newer. Use an up-to-date Android System WebView. Android may ask whether to allow installation from the app that opened the file. The studio itself requests no permissions.
-- **Music** — Press Play to start the demo. Tap a pad to edit the rhythm. Pick an instrument to edit its notes in the piano roll. Choose Add track and select Sample to load your own audio. On a small screen, use the two step ranges and Mixer. Fold the Note Highway to make room for more tracks.
-- **Windows keys** — Space plays or pauses. Ctrl+S saves, Ctrl+Shift+S saves a copy, Ctrl+O opens a project, and Ctrl+E exports audio.
+## Make your first loop
 
-## Save and transfer
+### 1. Program a beat
 
-Save and autosave use the app's local song library. Windows stores it in `%LOCALAPPDATA%\Loopdeck\Studio\Profile`. On Android it lives in app storage. Back up important songs before uninstalling the Android app or clearing its storage.
+Choose **New Song**, give it a name and select **Create**. Leave the tempo at **120 BPM** and the playback mode at **One bar**. Each row is an instrument and each column is one sixteenth note. Tap the following pads to build a simple dance beat.
 
-1. Open a song and choose **My Songs → Export JSON**. This file includes the project's instruments and any embedded samples.
-2. Copy the JSON file to your other device, then choose **My Songs → Import JSON**. Save it under the name you prefer.
-3. Repeat for any other songs. You can also use these controls in the original website to bring over existing songs. There is no automatic cloud sync.
+| Track | Steps to turn on | What to listen for |
+| --- | --- | --- |
+| Kick | 1, 5, 9, 13 | A steady pulse on every beat |
+| Snare | 5, 13 | A backbeat on beats two and four |
+| Hi-Hat | 3, 7, 11, 15 | A short hit between the kicks |
 
-For playable audio, select **One bar** or **Full song** and choose **Export WAV**. The file is mono, 44.1 kHz, 16-bit PCM. A WAV is a finished recording. Keep the JSON for future editing.
+Press **Play** and leave **Repeat** on. Tap a lit pad to remove a hit. Try a little **Swing** to delay every other step. Use **M** to mute a track or **S** to hear it solo.
+
+### 2. Add a melody or a chord
+
+Select **Synth** and scroll to **Piano Roll**. Tap a key on the left to hear the pitch. Tap cells on the same row to repeat a note, or stack notes in one column to play a chord. Try **C4**, **D#4** and **G4** together on step 1. Add **F4** on step 6 and **G4** on step 11.
+
+![A six-track pattern with the Synth row selected and purple chords in the piano roll](docs/screenshots/editor.png)
+
+### 3. Shape the sound
+
+Choose **Instrument** for the selected track. **Pad note** sets its base pitch. **Tone** changes brightness, and **Decay** changes how long the sound rings out. Use **Audition** to listen before selecting **Apply**.
+
+To play a recording, choose **Add track**, change **Sound** to **Sample**, pick an audio file, then choose **Audition** and **Add**.
+
+<img src="docs/screenshots/instrument.png" width="620" alt="Edit instrument dialog with Synth selected, a C4 pad note and sliders for tone, decay and volume">
+
+### 4. Turn the loop into a song
+
+Press the overlapping squares beside **Pattern 01** to duplicate it. In **Pattern 02**, add a clap on step 16 as a pickup into the next bar. Switch **One bar** to **Full song**, select **Pattern 01** and press **Play** to hear both bars in order. Use **+ New pattern** in the pattern menu for a blank bar.
+
+## On a phone
+
+Use **1–8** and **9–16** to switch between the two halves of the bar. The sequencer and piano roll follow the same selection. Tap **Mixer** to reveal the per-track volume, mute and solo controls. Tap it again to return to the pads.
+
+<p align="center">
+  <img src="docs/screenshots/android.png" width="40%" alt="Loopdeck on Android showing playback controls and the Note Highway">
+  <img src="docs/screenshots/android-steps.png" width="40%" alt="Android with the highway collapsed and the first eight steps ready to edit">
+</p>
+
+## Save, transfer and export
+
+**Save** stores a checkpoint in **My Songs**. Edits after that checkpoint are autosaved as a draft. Choose **Revert** to discard the draft and restore the last checkpoint, or **Save As** to keep a different version.
+
+![My Songs showing two saved versions of Night Drive, import and export controls, and factory presets](docs/screenshots/library.png)
+
+| What you want | What to do |
+| --- | --- |
+| Move a song between the site, Windows or Android | Open the song, choose **My Songs → Export JSON**, transfer the file, then use **My Songs → Import JSON** on the other device. The project includes embedded samples. |
+| Share a recording | Pick **One bar** for a loop or **Full song** for the entire arrangement. Choose **Export WAV** and save the file. The recording uses mono, 44.1 kHz, 16-bit PCM. |
+| Protect your work | Keep a JSON backup before uninstalling, clearing browser data or switching devices. Each app and browser has its own local library. |
+
+### Windows shortcuts
+
+| Keys | Action |
+| --- | --- |
+| Space | Play or pause |
+| Ctrl+S | Save |
+| Ctrl+Shift+S | Save a copy |
+| Ctrl+O | Import a JSON project |
+| Ctrl+E | Export WAV |
 
 ## Build from source
 
-Use Windows PowerShell from this folder. Keep the checkout path reasonably short for older SDK tools. Output appears in `build`.
+The [shared editor](web/) contains the Web Audio engine, song library and interface. The [Windows host](windows/) uses C# and WebView2. The [Android host](android/) uses Java and Android System WebView. The [original web editor](https://github.com/Starkey82/LoopDeck/tree/fab1da7f60c0fe9f2c21c038d2e2e4e8a7bdeda2/web) is preserved in the Git history.
+
+Run the following commands in Windows PowerShell at the repository root. Output goes to `build/`.
 
 ### Windows
 
@@ -41,7 +90,7 @@ Use the 64-bit .NET Framework 4.8 compiler. The build script downloads Microsoft
 .\build.ps1 -Target Windows
 ```
 
-To run the integration harness, add `-TestApp` and launch `build\StudioTest.exe` from an empty temporary directory. It uses an isolated test profile, mutes its renderer, writes a screenshot and test files in the current directory, and exits. Look for PASS at the end of `test.txt`. The harness redirects save destinations to its temporary directory.
+To run the integration harness, add `-TestApp` and launch `build\StudioTest.exe` from an empty temporary directory. It uses an isolated test profile, mutes its renderer, writes screenshots and test files in the current directory, and exits. Look for PASS at the end of `test.txt`. The harness redirects save destinations to its temporary directory.
 
 ### Android
 
@@ -51,4 +100,10 @@ Install JDK 17, Android platform 35 and Android build tools 35.0.0. Set `JAVA_HO
 .\build.ps1 -Target Android
 ```
 
-Keep signing material private. To update an installed APK in place, use the original signing key, keep the package name `studio.loopdeck.music`, and increase the version code in `android/AndroidManifest.xml`. A different signing key requires a separate install. Export songs first.
+Keep the keystore and password private. Use the same signing key and package name for in-place Android updates.
+
+### Release versioning
+
+Set [VERSION](VERSION) to `YYYY.MM.DD.N` before building. The first release on December 18, 2026 is `2026.12.18.1`. Another release that day is `2026.12.18.2`. Reset the last number to 1 on a new day. The build script validates the date and the daily number (1–999), stamps both apps and generates the Android version code.
+
+Use the version as the GitHub release tag with a leading `v`. Publish the EXE and APK as `Loopdeck-Windows-x64.exe` and `Loopdeck-Android.apk` so the website and README always download the latest release.

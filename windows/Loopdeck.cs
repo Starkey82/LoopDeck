@@ -11,7 +11,6 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Loopdeck")]
 [assembly: AssemblyProduct("Loopdeck")]
 [assembly: AssemblyDescription("Offline loop studio")]
-[assembly: AssemblyVersion("1.0.0.0")]
 
 internal static class Program
 {
