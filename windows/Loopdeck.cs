@@ -138,7 +138,7 @@ internal sealed class Studio : Form
                 {
                     case "index.html": mime = "text/html"; break;
                     case "mobile.css": mime = "text/css"; break;
-                    case "app.js": case "library.js": case "device.js": mime = "text/javascript"; break;
+                    case "app.js": case "beatles.js": case "library.js": case "device.js": mime = "text/javascript"; break;
                     case "LICENSE.txt": mime = "text/plain"; break;
                 }
                 e.Response = mime == null ?

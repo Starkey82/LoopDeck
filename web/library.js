@@ -1,5 +1,7 @@
 // Each entry keeps a manual checkpoint plus an optional autosaved working copy.
-const factory=new Map([...$('song').options].map(o=>[o.value,o.text]))
+const originals=[...$('song').options].map(o=>[o.value,o.text])
+const beatlesTitles=Array.from(beatlesPresets,([id,preset])=>[id,preset.title+' · The Beatles'])
+const factory=new Map([...originals,...beatlesTitles])
 const demoData=structuredClone(snapshot()),books=new Map(),modal=$('dialog')
 let db,ready=false,baseline='',saveTimer,loading=false,writeNumber=0
 function snapshot(){
@@ -17,7 +19,7 @@ function defaultStatus(){
 }
 function options(){
  let el=$('song');el.replaceChildren()
- for(let [label,items] of [['My Songs',sorted().map(s=>[s.id,s.title+(s.draft?' •':'')])],['Factory presets',[...factory]]]){
+ for(let [label,items] of [['My Songs',sorted().map(s=>[s.id,s.title+(s.draft?' •':'')])],['Factory presets',originals],['The Beatles',beatlesTitles]]){
  if(!items.length)continue
  let group=document.createElement('optgroup');group.label=label
  for(let [id,text] of items)group.append(new Option(text,id))
@@ -69,7 +71,8 @@ function changed(){
 async function loadSong(id,skip=false){
  if(loading)return
  if(!skip)autosave()
- const entry=books.get(id),source=entry?(entry.draft||entry.saved):id==='demo'?demoData:arrange(id)
+ const entry=books.get(id)
+ const source=entry ? (entry.draft||entry.saved) : id==='demo' ? demoData : beatlesPresets.get(id)?.build() ?? arrange(id)
  let a=structuredClone(source),resume=playing
  loading=true;document.querySelector('main').inert=true
  try{
@@ -146,7 +149,18 @@ function libraryView(){
  if(s.saved&&s.draft)button(row,'Revert',()=>confirmSong('Restore the last save of “'+s.title+'”?','Revert',()=>{delete s.draft;persist(s);if(activeSong===s.id)loadSong(s.id,true);else{options();libraryView()}}))
  button(row,'Delete',()=>confirmSong('Delete “'+s.title+'”?','Delete',()=>{books.delete(s.id);persist(s,true);if(activeSong===s.id)loadSong('demo',true);else{options();libraryView()}}))
  }
- for(let [id,title] of factory)button($('factoryList'),title,()=>{modal.close();loadSong(id)})
+ for(let [id,title] of originals)button($('factoryList'),title,()=>{modal.close();loadSong(id)})
+ const collection=document.createElement('section')
+ collection.className='beatlesList'
+ collection.innerHTML='<h3>The Beatles <span>Instrumental loops</span></h3>'
+ modal.append(collection)
+ for(const [id,preset] of beatlesPresets){
+   const b=button(collection,preset.title,()=>{modal.close();loadSong(id)})
+   const details=document.createElement('span')
+   details.textContent=preset.bars+' bars · '+preset.tempo+' BPM'
+   b.append(details)
+   if(id===activeSong)b.setAttribute('aria-current','true')
+ }
 }
 $('song').onchange=e=>loadSong(e.target.value)
 $('save').onclick=()=>saveSong()

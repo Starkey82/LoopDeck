@@ -13,6 +13,12 @@ Build a beat, layer chords over it, and turn a one-bar idea into a song. Loopdec
 
 Press **Play** to hear **Loopdeck Demo**. The colored notes on **Note Highway** reach the rings as each instrument plays. The speed menu changes how fast the notes move on screen. **Tempo** changes how fast the music plays. Collapse the highway to give the editor more space.
 
+## Play a Beatles preset
+
+Open **My Songs → The Beatles** or use the **Song** menu. Pick **Here Comes the Sun**, **Let It Be**, **Come Together**, **Hey Jude** or **Twist and Shout**. The selection follows [Official Charts’ UK streaming ranking](https://www.officialcharts.com/chart-news/the-official-top-40-most-streamed-the-beatles-songs-in-the-uk-revealed/). Each preset is an editable 8- or 12-bar instrumental arrangement made with Loopdeck sounds. No Beatles recordings or vocals are included.
+
+Try **Come Together** and press **Play**. The bass track opens in the piano roll. Tap **S** on that track to hear the riff by itself, then tap **S** again to bring the band back. Change a note and use **Save As** to name your remix. You can reopen the original preset any time.
+
 ## Make your first loop
 
 ### 1. Program a beat
@@ -58,7 +64,7 @@ Use **1–8** and **9–16** to switch between the two halves of the bar. The se
 
 **Save** stores a checkpoint in **My Songs**. Edits after that checkpoint are autosaved as a draft. Choose **Revert** to discard the draft and restore the last checkpoint, or **Save As** to keep a different version.
 
-![My Songs showing two saved versions of Night Drive, import and export controls, and factory presets](docs/screenshots/library.png)
+<img src="docs/screenshots/library.png" width="690" alt="My Songs with two saved songs, the original presets and five Beatles arrangements with Here Comes the Sun selected">
 
 | What you want | What to do |
 | --- | --- |

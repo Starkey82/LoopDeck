@@ -53,6 +53,42 @@ internal static class TestRunner
         await Capture(core,"library");
         await core.ExecuteScriptAsync("$('closeSongs').click(); $('fold').click(); window.scrollTo(0,0)");
     }
+    static async Task TestPresets(Form form, CoreWebView2 core)
+    {
+        await Check(core,"factory.size===9 && $('song').querySelectorAll('optgroup[label=\"The Beatles\"] option').length===5","Beatles group and existing presets");
+        float dpi;
+        using (var graphics=form.CreateGraphics()) dpi=graphics.DpiX/96f;
+        form.ClientSize=new System.Drawing.Size((int)(935*dpi),(int)(985*dpi));
+        string[] ids={"beatles-sun","beatles-let-it-be","beatles-together","beatles-jude","beatles-twist"};
+        for (int i=0; i<ids.Length; i++) {
+            string id=ids[i];
+            if (i%2==0)
+                await core.ExecuteScriptAsync("$('song').value='"+id+"'; $('song').dispatchEvent(new Event('change'))");
+            else
+                await core.ExecuteScriptAsync("$('mySongs').click(); all('.beatlesList button')["+i+"].click()");
+            await Until(core,"!loading && activeSong==='"+id+"' && !modal.open");
+            await Check(core,"chain && p===0 && bpm()===beatlesPresets.get(activeSong).tempo && patterns.length===beatlesPresets.get(activeSong).bars && patterns.every(bar=>bar.length===tracks.length && bar.every(row=>row.length===16 && row.every(ns=>ns.every(n=>Number.isInteger(n)&&n>=12&&n<=96))))",id+" score");
+            Log(await core.ExecuteScriptAsync("[titleOf(),bpm(),patterns.length]"));
+            if(i==0){
+                await core.ExecuteScriptAsync("$('mySongs').click()");
+                await Check(core,"all('.beatlesList button').length===5 && all('.beatlesList [aria-current]').length===1","My Songs");
+                await Capture(core,"beatles");
+                await core.ExecuteScriptAsync("$('closeSongs').click()");
+            }
+            await core.ExecuteScriptAsync("$('play').click()");
+            await Until(core,"playing && current>=0");
+            await core.ExecuteScriptAsync("$('stop').click(); $('wav').click()");
+            await WaitForFile("render.wav");
+            await Until(core,"!exporting && !$('wav').disabled");
+            File.Move("render.wav",id+".wav");
+        }
+        await core.ExecuteScriptAsync("all('.pad')[0].click(); autosave()");
+        await Until(core,"books.has(activeSong) && !window.savingSong");
+        await Check(core,"titleOf().startsWith('Twist and Shout remix')","remix autosaved separately");
+        await core.ExecuteScriptAsync("loadSong('beatles-twist')");
+        await Until(core,"!loading && activeSong==='beatles-twist'");
+        await Check(core,"pat()[0][0].length===1 && factory.size===9","factory unchanged");
+    }
     public static void Attach(Form form,CoreWebView2 core)
     {
         core.IsMuted = true;
@@ -75,6 +111,7 @@ internal static class TestRunner
                 await Check(core,"playing && ac.state==='running' && current>=0 && lastStep>0","playback");
                 await Check(core,"!document.querySelector('.web-mast')","no web downloads in installed app");
                 await ShowEditor(form,core);
+                await TestPresets(form,core);
                 await core.ExecuteScriptAsync("$('stop').click(); $('newSong').click(); $('songTitle').value='Smoke Test'; $('submitTitle').click()");
                 await Until(core,"!loading && !window.savingSong && titleOf()==='Smoke Test'");
                 await core.ExecuteScriptAsync("$('tempo').value=137; all('.pad')[1].click(); $('save').click()");

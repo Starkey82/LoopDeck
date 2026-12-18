@@ -184,3 +184,13 @@ pre { white-space:pre-wrap; font:14px/1.5 monospace }
   .web-mast a { padding:5px }
   .web-mast + header { gap:4px }
 }
+.beatlesList { display:grid; gap:7px; margin-top:20px; border-top:1px solid #cbcdbf }
+.beatlesList h3,.beatlesList button { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.beatlesList h3 { margin:11px 0 4px }
+.beatlesList button { min-height:41px; height:auto; text-align:left; white-space:normal; padding:8px 12px }
+.beatlesList span { font:normal 13px Arial,sans-serif; color:#53564c; flex:none }
+.beatlesList button[aria-current=true] { border-color:#d4582d; box-shadow:inset 4px 0 #fa592a,0 2px #c5c6bd }
+@media(max-width:420px) {
+  .beatlesList button { padding:9px 10px; flex-wrap:wrap; gap:4px 8px }
+  .beatlesList span { font-size:12px }
+}

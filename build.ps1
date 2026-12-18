@@ -8,7 +8,7 @@ param(
 )
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath $PSScriptRoot
-foreach ($asset in @('index.html','app.js','library.js','device.js','mobile.css')) {
+foreach ($asset in @('index.html','app.js','beatles.js','library.js','device.js','mobile.css')) {
   if (!(Test-Path -LiteralPath (Join-Path $PSScriptRoot "web\$asset") -PathType Leaf)) {
     throw "Missing web\$asset. Check that the source checkout is complete."
   }

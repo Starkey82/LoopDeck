@@ -56,7 +56,7 @@ public final class Studio extends Activity {
                 String url = req.getUrl().toString();
                 if (url.startsWith(ORIGIN)) {
                     String name = url.substring(ORIGIN.length());
-                    if (name.matches("index\\.html|mobile\\.css|(app|library|device)\\.js")) {
+                    if (name.matches("index\\.html|mobile\\.css|(app|beatles|library|device)\\.js")) {
                         String mime = name.endsWith(".html") ? "text/html" :
                             name.endsWith(".js") ? "text/javascript" : "text/css";
                         try { return new WebResourceResponse(mime, "UTF-8", getAssets().open(name)); }
